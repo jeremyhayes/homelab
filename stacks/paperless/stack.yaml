@@ -63,7 +63,7 @@ volumes:
 services:
 
   webserver:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0
     networks:
       - paperless
       - web-proxy
