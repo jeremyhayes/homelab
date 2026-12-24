@@ -14,6 +14,12 @@ volumes:
       type: none
       o: bind
       device: /mnt/nas/images
+  cache:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /opt/stacks/immich/immich/cache
   model-cache:
     driver: local
     driver_opts:
@@ -44,7 +50,7 @@ secrets:
 services:
 
   server: &immich-server
-    image: ghcr.io/immich-app/immich-server:v3.4.3
+    image: ghcr.io/immich-app/immich-server:v4.0.1
     command: |
       "
       cp /etc/immich.yaml.tpl /etc/immich.yaml
@@ -73,6 +79,7 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - library:/data
+      - cache:/cache
       - ./immich/config.yaml:/etc/immich.yaml.tpl:ro
     deploy: &immich-deploy
       placement:
@@ -102,7 +109,7 @@ services:
         - prometheus.swarm.port=8082
 
   machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
     networks:
       - immich
     volumes:
@@ -113,7 +120,7 @@ services:
           - node.role == manager # for mapped data volume
 
   postgres:
-    image: ghcr.io/immich-app/postgres:18-vectorchord0.5.3
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     networks:
       - immich
     secrets:
@@ -139,7 +146,7 @@ services:
           - node.role == manager # for mapped data volume
 
   postgres-backup:
-    image: ghcr.io/immich-app/postgres:18-vectorchord0.5.3
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     entrypoint: "sh -c"
     command: |
       '
